@@ -680,6 +680,140 @@
         ["3.0", "1.0", "120", "3.0", "ok"]
       ]
     },
+
+    exceptions: {
+      lines: [
+        [w("def ", null, "kw"), w("safe_div", "fn"), w("("), w("a, b", "ab"), w("):")],
+        [w("    try:", "tr", "kw")],
+        [w("        return ", null, "kw"), w("a / b", "div")],
+        [w("    except ", null, "kw"), w("ZeroDivisionError", "zd"), w(":")],
+        [w("        return ", null, "kw"), w("\"zero\"", "zmsg", "str")],
+        [w("print", "p1", "fn"), w("("), w("safe_div(10, 2)", "ok"), w(")")],
+        [w("print", "p2", "fn"), w("("), w("safe_div(10, 0)", "bad"), w(")")],
+        [w("try:", "tr2", "kw")],
+        [w("    n", "n0"), w(" = "), w("int(\"3\")", "iv")],
+        [w("except ", null, "kw"), w("ValueError", "ve"), w(":")],
+        [w("    print", "pe", "fn"), w("("), w("\"bad\"", "bmsg", "str"), w(")")],
+        [w("else:", "el", "kw")],
+        [w("    print", "pok", "fn"), w("("), w("n", "n1"), w(")")],
+        [w("finally:", "fi", "kw")],
+        [w("    print", "pd", "fn"), w("("), w("\"done\"", "dmsg", "str"), w(")")]
+      ],
+      steps: [
+        step("safe_div를 정의만 한다", "Only define safe_div", "def는 함수 객체를 이름에 붙일 뿐이다. try·except 본문은 아직 실행되지 않는다. 나중에 a/b가 위험한 구간이 된다.", "def only binds the function. The try/except body does not run yet. Later a/b is the risky part.", { line: 0, name: ["fn"], idx: ["ab"] }),
+        step("try 안에 나눗셈을 둔다", "Put division in try", "호출될 때 return a/b를 시도한다. b가 0이면 ZeroDivisionError가 나고, 아니면 몫이 반환된다. 정의 단계라 출력은 없다.", "On a call, return a/b is attempted. If b is 0, ZeroDivisionError arises; otherwise the quotient returns. No output at define time.", { line: 1, name: ["tr"], idx: ["div"] }),
+        step("ZeroDivisionError만 잡는다", "Catch only ZeroDivisionError", "except ZeroDivisionError는 0으로 나눌 때만 들어온다. 그때 \"zero\" 문자열을 돌려준다. 다른 예외는 여기서 안 잡힌다.", "except ZeroDivisionError runs only for division by zero and returns the string \"zero\". Other exceptions are not caught here.", { line: 3, name: ["zd"], idx: ["zmsg"] }),
+        step("safe_div(10, 2) → 5.0", "safe_div(10, 2) → 5.0", "b가 2라서 예외 없이 10/2가 5.0이 된다. print가 5.0을 쓴다.", "b is 2, so 10/2 yields 5.0 with no exception. print writes 5.0.", { line: 5, name: ["ok"], out: ["p1"] }),
+        step("safe_div(10, 0) → zero", "safe_div(10, 0) → zero", "b가 0이라 try에서 예외가 나고 except가 \"zero\"를 반환한다. 프로그램은 죽지 않고 print가 zero를 쓴다.", "b is 0, so try raises and except returns \"zero\". The program continues; print writes zero.", { line: 6, name: ["bad"], out: ["p2"] }),
+        step("int(\"3\")을 try한다", "Try int(\"3\")", "변환이 성공하면 n에 3이 들어간다. 실패하면 ValueError 쪽으로 간다. 이 입력은 성공 경로다.", "On success n becomes 3; on failure ValueError runs. This input takes the success path.", { line: 7, name: ["tr2"], idx: ["iv"], out: ["n0"] }),
+        step("ValueError 대비 줄", "ValueError handler line", "잘못된 문자열이면 여기로 온다. 지금 예에서는 성공이라 이 print는 실행되지 않는다.", "A bad string would land here. In this example success skips this print.", { line: 9, name: ["ve"], out: ["pe"] }),
+        step("else: 예외 없을 때만", "else: only when no exception", "try가 예외 없이 끝나면 else가 돈다. print(n)이 3을 쓴다. except로 갔다면 else는 건너뛴다.", "else runs when try finished with no exception. print(n) writes 3. After except, else is skipped.", { line: 11, name: ["el"], idx: ["n1"], out: ["pok"] }),
+        step("finally는 항상", "finally always runs", "성공·실패와 관계없이 finally가 마지막에 돈다. print가 done을 써서 정리를 표시한다.", "finally runs last whether success or failure. print writes done to mark cleanup.", { line: 13, name: ["fi"], idx: ["dmsg"], out: ["pd"] })
+      ],
+      terms: [
+        [],
+        [],
+        [],
+        ["5.0"],
+        ["5.0", "zero"],
+        ["5.0", "zero"],
+        ["5.0", "zero"],
+        ["5.0", "zero", "3"],
+        ["5.0", "zero", "3", "done"]
+      ]
+    },
+    files: {
+      lines: [
+        [w("from ", null, "kw"), w("io", "io0"), w(" import ", null, "kw"), w("StringIO", "sio")],
+        [w("buf", "b0"), w(" = "), w("StringIO()", "mk")],
+        [w("buf.write", "wr", "fn"), w("("), w("\"10 20\\n\"", "t1", "str"), w(")")],
+        [w("buf.write", "wr2", "fn"), w("("), w("\"30\\n\"", "t2", "str"), w(")")],
+        [w("buf.seek", "sk", "fn"), w("("), w("0", "z", "num"), w(")")],
+        [w("raw", "r0"), w(" = "), w("buf.read()", "rd")],
+        [w("print", "p1", "fn"), w("("), w("repr(raw)", "rp"), w(")")],
+        [w("buf.seek", "sk2", "fn"), w("("), w("0", "z2", "num"), w(")")],
+        [w("line", "ln"), w(" = "), w("buf.readline()", "rl")],
+        [w("nums", "ns"), w(" = "), w("[int(x) for x in line.split()]", "sp")],
+        [w("print", "p2", "fn"), w("("), w("nums", "n1"), w(")")],
+        [w("print", "p3", "fn"), w("("), w("buf.readline().strip()", "rl2"), w(")")]
+      ],
+      steps: [
+        step("StringIO로 파일처럼 쓴다", "Use StringIO like a file", "디스크 파일 대신 메모리 버퍼다. open·read·write와 같은 흐름을 안전하게 보여 준다. import만 하고 출력은 없다.", "A memory buffer instead of a disk file. Same open/read/write flow without touching disk. Import only; no output yet.", { line: 0, name: ["io0"], idx: ["sio"] }),
+        step("빈 버퍼를 만든다", "Make an empty buffer", "StringIO()는 비어 있는 텍스트 파일 객체와 같다. 이름은 buf다.", "StringIO() is like an empty text file object named buf.", { line: 1, name: ["b0"], idx: ["mk"] }),
+        step("write로 첫 줄을 쓴다", "write the first line", "\"10 20\\n\"을 버퍼에 추가한다. write는 쓴 글자 수를 반환하지만 여기선 쓰지 않는다. 파일 mode \"w\"/\"a\"와 같은 감각이다.", "Append \"10 20\\n\" to the buffer. write returns a length we ignore here. Same idea as file mode \"w\"/\"a\".", { line: 2, name: ["wr"], idx: ["t1"] }),
+        step("두 번째 줄도 쓴다", "Write a second line", "\"30\\n\"을 이어 붙인다. 아직 읽기 커서는 끝 근처에 있다.", "Append \"30\\n\". The read cursor is still near the end.", { line: 3, name: ["wr2"], idx: ["t2"] }),
+        step("seek(0)으로 처음으로", "seek(0) back to the start", "읽으려면 커서를 파일 맨 앞으로 돌려야 한다. open 직후와 같다.", "To read, move the cursor to the start—same as just after open.", { line: 4, name: ["sk"], idx: ["z"] }),
+        step("read()로 한 덩어리", "read() as one chunk", "남은 내용 전체를 문자열로 가져온다. raw는 \"10 20\\n30\\n\"이다.", "Read the rest as one string. raw is \"10 20\\n30\\n\".", { line: 5, name: ["r0"], idx: ["rd"] }),
+        step("repr로 개행을 보이게", "Show newlines with repr", "print(repr(raw))는 따옴표와 \\n을 드러내 보여 준다. 파일이 어떻게 저장됐는지 확인하는 줄이다.", "print(repr(raw)) shows quotes and \\n. This checks what was stored.", { line: 6, name: ["rp"], out: ["p1"] }),
+        step("다시 처음으로 돌린다", "Seek to the start again", "한 번 read하면 커서가 끝에 있다. 줄 단위로 다시 읽으려면 seek(0)이 필요하다.", "After read the cursor is at the end. seek(0) again before line reads.", { line: 7, name: ["sk2"], idx: ["z2"] }),
+        step("readline() 한 줄", "readline() one line", "첫 줄 \"10 20\\n\"만 읽어 line에 담는다. \\n이 포함될 수 있다.", "Only the first line \"10 20\\n\" goes into line; \\n may remain.", { line: 8, name: ["ln"], idx: ["rl"] }),
+        step("split 후 int로 바꾼다", "split then int", "line.split()은 ['10','20']이고 각 칸을 int로 바꿔 nums=[10, 20]이 된다. 파일에서 숫자 읽기의 전형이다.", "line.split() is ['10','20']; map int → nums=[10, 20]. Typical numeric file read.", { line: 9, name: ["ns"], idx: ["sp"] }),
+        step("nums를 출력한다", "Print nums", "print가 [10, 20]을 쓴다.", "print writes [10, 20].", { line: 10, name: ["n1"], out: ["p2"] }),
+        step("다음 줄 strip", "Next line strip", "readline()으로 \"30\\n\"을 읽고 strip으로 개행을 빼 30만 출력한다. with open 흐름의 줄 단위 읽기와 같다.", "readline() gets \"30\\n\"; strip drops the newline so 30 prints. Same as line reads under with open.", { line: 11, name: ["rl2"], out: ["p3"] })
+      ],
+      terms: [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        ["'10 20\\n30\\n'"],
+        ["'10 20\\n30\\n'"],
+        ["'10 20\\n30\\n'"],
+        ["'10 20\\n30\\n'"],
+        ["'10 20\\n30\\n'", "[10, 20]"],
+        ["'10 20\\n30\\n'", "[10, 20]", "30"]
+      ]
+    },
+    classes: {
+      lines: [
+        [w("class ", null, "kw"), w("Counter", "cn"), w(":")],
+        [w("    count", "ca"), w(" = "), w("0", "cz", "num")],
+        [w("    def ", null, "kw"), w("__init__", "ini"), w("("), w("self, name", "sp"), w("):")],
+        [w("        self.name", "sn"), w(" = "), w("name", "nm")],
+        [w("        Counter.count", "cc"), w(" += "), w("1", "one", "num")],
+        [w("    def ", null, "kw"), w("hello", "hh"), w("("), w("self", "sf"), w("):")],
+        [w("        return ", null, "kw"), w("self.name", "rn")],
+        [w("class ", null, "kw"), w("Robot", "rb"), w("("), w("Counter", "par"), w("):")],
+        [w("    def ", null, "kw"), w("hello", "ho"), w("("), w("self", "sf2"), w("):")],
+        [w("        return ", null, "kw"), w("\"R-\" + super().hello()", "ov")],
+        [w("a", "a0"), w(" = "), w("Counter(\"Ada\")", "mk1")],
+        [w("b", "b0"), w(" = "), w("Robot(\"Bee\")", "mk2")],
+        [w("print", "p1", "fn"), w("("), w("a.hello()", "ha"), w(", "), w("b.hello()", "hb"), w(")")],
+        [w("print", "p2", "fn"), w("("), w("Counter.count", "ct"), w(")")],
+        [w("print", "p3", "fn"), w("("), w("a.name", "an"), w(", "), w("b.name", "bn"), w(")")]
+      ],
+      steps: [
+        step("Counter 설계도를 연다", "Open Counter blueprint", "class는 객체를 만들 설계도다. 본문의 속성과 메서드는 아직 객체에 붙지 않았다.", "class is a blueprint. Attributes and methods are not on an object yet.", { line: 0, name: ["cn"] }),
+        step("클래스 속성 count=0", "Class attribute count=0", "Counter.count는 모든 인스턴스가 공유한다. self.count가 아니라 클래스 이름로 둔다.", "Counter.count is shared by all instances. Use the class name, not only self.count.", { line: 1, name: ["ca"], idx: ["cz"] }),
+        step("__init__이 self에 name을 단다", "__init__ sets self.name", "객체가 만들어질 때 자동 호출된다. self는 그 객체다. name은 인스턴스마다 다르다.", "Runs automatically on create. self is that object. name is per instance.", { line: 2, name: ["ini"], idx: ["sp", "sn", "nm"] }),
+        step("만들 때마다 count += 1", "Bump count on each create", "Counter.count += 1은 공유 카운터를 올린다. 인스턴스 속성이 아니라 클래스 속성이다.", "Counter.count += 1 raises the shared counter—class attribute, not a per-object field alone.", { line: 4, name: ["cc"], idx: ["one"] }),
+        step("인스턴스 메서드 hello", "Instance method hello", "self.name을 읽어 반환한다. 호출은 객체.hello()이고 self는 자동이다.", "Returns self.name. Call obj.hello(); self is filled in.", { line: 5, name: ["hh"], idx: ["sf", "rn"] }),
+        step("Robot이 Counter를 상속", "Robot inherits Counter", "class Robot(Counter)는 부모의 __init__·count·hello를 물려받는다. 아래서 hello만 덮어쓴다.", "class Robot(Counter) inherits __init__, count, and hello; hello is overridden below.", { line: 7, name: ["rb"], idx: ["par"] }),
+        step("hello를 오버라이드 + super", "Override hello + super", "super().hello()로 부모 문자열을 받은 뒤 \"R-\"를 붙인다. 같은 이름·형태로 덮어쓰기(오버라이드)다.", "super().hello() gets the parent string, then \"R-\" is prefixed. Same name/shape → override.", { line: 8, name: ["ho"], idx: ["ov"] }),
+        step("Counter(\"Ada\") 생성", "Build Counter(\"Ada\")", "__init__이 name=\"Ada\"를 넣고 count가 0→1이 된다. a는 그 객체다.", "__init__ stores name=\"Ada\" and count goes 0→1. a is that object.", { line: 10, name: ["a0"], idx: ["mk1"], lane: lane("a", "인스턴스 속성 name만 따로다.", "Only instance field name is separate.", [[cell("a.name", "Ada", "hot", ""), cell("Counter.count", "1", "in", "")]]) }),
+        step("Robot(\"Bee\") 생성", "Build Robot(\"Bee\")", "부모 __init__이 그대로 쓰여 name=\"Bee\", count는 2가 된다. b는 Robot 객체다.", "Parent __init__ runs: name=\"Bee\", count becomes 2. b is a Robot.", { line: 11, name: ["b0"], idx: ["mk2"], lane: lane("b", "상속으로 count도 같이 오른다.", "Inherited create bumps the shared count too.", [[cell("b.name", "Bee", "hot", ""), cell("Counter.count", "2", "in", "")]]) }),
+        step("hello 다형성", "hello polymorphism", "a.hello()는 Ada, b.hello()는 R-Bee다. 같은 메서드 이름, 객체마다 다른 행동이다.", "a.hello() is Ada; b.hello() is R-Bee. Same method name, different behavior per object.", { line: 12, name: ["ha", "hb"], out: ["p1"] }),
+        step("공유 count는 2", "Shared count is 2", "객체를 두 번 만들어 Counter.count는 2다. print가 2를 쓴다.", "Two creates leave Counter.count at 2. print writes 2.", { line: 13, name: ["ct"], out: ["p2"] }),
+        step("인스턴스 name을 출력", "Print instance names", "a.name과 b.name은 각자 칸이다. Ada Bee가 출력된다.", "a.name and b.name are separate fields. Ada Bee prints.", { line: 14, name: ["an", "bn"], out: ["p3"] })
+      ],
+      terms: [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        ["Ada R-Bee"],
+        ["Ada R-Bee", "2"],
+        ["Ada R-Bee", "2", "Ada Bee"]
+      ]
+    },
+
     copy: {
       lines: [
         [w("a"), w(" = "), w("[[1], 2]", "a0")],
@@ -738,6 +872,9 @@
     strings: ["통합 코드", "Combined code"],
     funcs: ["통합 코드", "Combined code"],
     packages: ["통합 코드", "Combined code"],
+    exceptions: ["통합 코드", "Combined code"],
+    files: ["통합 코드", "Combined code"],
+    classes: ["통합 코드", "Combined code"],
     lists: ["통합 코드", "Combined code"],
     tuples: ["통합 코드", "Combined code"],
     dicts: ["통합 코드", "Combined code"],
