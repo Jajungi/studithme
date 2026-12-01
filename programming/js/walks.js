@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   "use strict";
 
   function w(text, id, kind) {
@@ -786,7 +786,7 @@
       ],
       steps: [
         step("Counter 설계도를 연다", "Open Counter blueprint", "class는 객체를 만들 설계도다. 본문의 속성과 메서드는 아직 객체에 붙지 않았다.", "class is a blueprint. Attributes and methods are not on an object yet.", { line: 0, name: ["cn"] }),
-        step("클래스 속성 count=0", "Class attribute count=0", "Counter.count는 모든 인스턴스가 공유한다. self.count가 아니라 클래스 이름로 둔다.", "Counter.count is shared by all instances. Use the class name, not only self.count.", { line: 1, name: ["ca"], idx: ["cz"] }),
+        step("클래스 속성 count=0", "Class attribute count=0", "Counter.count는 모든 인스턴스가 공유한다. self.count가 아니라 클래스 이름으로 둔다.", "Counter.count is shared by all instances. Use the class name, not only self.count.", { line: 1, name: ["ca"], idx: ["cz"] }),
         step("__init__이 self에 name을 단다", "__init__ sets self.name", "객체가 만들어질 때 자동 호출된다. self는 그 객체다. name은 인스턴스마다 다르다.", "Runs automatically on create. self is that object. name is per instance.", { line: 2, name: ["ini"], idx: ["sp", "sn", "nm"] }),
         step("만들 때마다 count += 1", "Bump count on each create", "Counter.count += 1은 공유 카운터를 올린다. 인스턴스 속성이 아니라 클래스 속성이다.", "Counter.count += 1 raises the shared counter—class attribute, not a per-object field alone.", { line: 4, name: ["cc"], idx: ["one"] }),
         step("인스턴스 메서드 hello", "Instance method hello", "self.name을 읽어 반환한다. 호출은 객체.hello()이고 self는 자동이다.", "Returns self.name. Call obj.hello(); self is filled in.", { line: 5, name: ["hh"], idx: ["sf", "rn"] }),
