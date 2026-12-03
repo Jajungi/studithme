@@ -108,7 +108,7 @@
       progress: root.querySelector("[data-progress]"),
     };
 
-    MODES.forEach((m) {
+    MODES.forEach((m) => {
       const b = el("button", "nom-chip" + (m.id === mode ? " is-on" : ""), m.label);
       b.type = "button";
       b.dataset.mode = m.id;
